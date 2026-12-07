@@ -1323,13 +1323,222 @@ animation_type = "discrete"
 spec = "https://svgwg.org/svg2-draft/painting.html#VertexMarkerProperties"
 affects = "layout"
 
+[math-accent]
+type = "MathBoolean"
+initial = "computed::MathBoolean::False"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#underscripts-and-overscripts-munder-mover-munderover"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-accent-under]
+type = "MathBoolean"
+initial = "computed::MathBoolean::False"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#underscripts-and-overscripts-munder-mover-munderover"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
 [math-depth]
 type = "MathDepth"
 initial = "0"
 struct = "font"
-servo_pref = "layout.css.math-properties.enabled"
 spec = "https://mathml-refresh.github.io/mathml-core/#the-math-script-level-property"
 affects = ""
+
+[math-form]
+type = "MathForm"
+initial = "computed::MathForm::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-largeop]
+type = "MathBoolean"
+initial = "computed::MathBoolean::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-linethickness]
+type = "MathLineThickness"
+initial = "computed::MathLineThickness::Medium"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#fractions-mfrac"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-lspace]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-maxsize]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-minsize]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-movablelimits]
+type = "MathBoolean"
+initial = "computed::MathBoolean::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-depth]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-height]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-lspace]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-rspace]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-voffset]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mpadded-width]
+type = "MathLength"
+initial = "computed::MathLength::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#adjust-space-around-content-mpadded"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mspace-depth]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#space-mspace"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mspace-height]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#space-mspace"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-mspace-width]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#space-mspace"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-rspace]
+type = "LengthPercentageOrAuto"
+initial = "computed::LengthPercentageOrAuto::auto()"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-stretchy]
+type = "MathBoolean"
+initial = "computed::MathBoolean::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
+
+[math-symmetric]
+type = "MathBoolean"
+initial = "computed::MathBoolean::None"
+struct = "math"
+spec = "https://w3c.github.io/mathml-core/#dictionary-based-attributes"
+enabled_in = ""
+animation_type = "none"
+servo_restyle_damage = "rebuild_box"
+affects = "layout"
 
 [max-block-size]
 type = "MaxSize"
@@ -3836,7 +4045,6 @@ initial = "computed::FontOpticalSizing::Auto"
 
 [math-style]
 struct = "font"
-servo_pref = "layout.css.math-properties.enabled"
 spec = "https://mathml-refresh.github.io/mathml-core/#the-math-style-property"
 animation_type = "discrete"
 affects = "layout"
@@ -3845,7 +4053,6 @@ initial = "computed::MathStyle::Normal"
 
 [math-shift]
 struct = "font"
-engine = "gecko"
 spec = "https://w3c.github.io/mathml-core/#the-math-shift"
 animation_type = "discrete"
 affects = "layout"

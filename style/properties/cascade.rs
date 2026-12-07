@@ -15,7 +15,6 @@ use crate::custom_properties::{
     remove_and_insert_initial_value, substitute_references_if_needed_and_apply,
 };
 use crate::dom::{AttributeTracker, DummyElementContext, ElementContext, TElement};
-#[cfg(feature = "gecko")]
 use crate::font_metrics::FontMetricsOrientation;
 use crate::properties::{
     CASCADE_PROPERTY, CSSWideKeyword, ComputedValues, DeclarationImportanceIterator, LonghandId,
@@ -40,7 +39,6 @@ use crate::substitution::{
     SubstitutionFunctionKind, SubstitutionReplacementContext,
 };
 use crate::values::computed::ToComputedValue;
-#[cfg(feature = "gecko")]
 use crate::values::specified::length::FontBaseSize;
 use crate::values::specified::position::PositionTryFallbacksTryTactic;
 use crate::values::{computed, specified};
@@ -976,7 +974,6 @@ impl<'a> Cascade<'a> {
             },
             FontSize => {
                 if self.seen.longhands.contains(LonghandId::MathDepth) {
-                    #[cfg(feature = "gecko")]
                     Self::recompute_math_font_size_if_needed(context);
                 }
                 if self.seen.longhands.contains(LonghandId::XLang)
@@ -1510,7 +1507,12 @@ impl<'a> Cascade<'a> {
     /// https://w3c.github.io/mathml-core/#the-math-script-level-property
     /// TODO: Bug: 1548471: MathML Core also does not specify a script min size
     /// should we unship that feature or standardize it?
-    #[cfg(feature = "gecko")]
+    ///
+    /// Gecko stops the compounding with `-moz-script-min-size`, an absolute floor that Servo
+    /// does not implement. Blink (`MathScriptScaleFactor` in
+    /// `core/css/resolver/style_builder_converter.cc`) has no floor either, so the spec's
+    /// `0.71^depth` shrinks forever in both engines' CSS. Serve the legible result instead by
+    /// keeping TeX's three-size model: past the script-script level the size stops shrinking.
     fn recompute_math_font_size_if_needed(context: &mut computed::Context) {
         use crate::values::generics::NonNegative;
 
@@ -1576,39 +1578,72 @@ impl<'a> Cascade<'a> {
             }
         }
 
-        let (new_size, new_unconstrained_size) = {
+        let parent_math_depth = *context.builder.get_parent_font().get_math_depth() as i32;
+        let math_depth = *context.builder.get_font().get_math_depth() as i32;
+
+        if parent_math_depth == math_depth {
+            return;
+        }
+
+        // Clamp both depths to the script-script level, so a nested level below it scales by 1
+        // instead of shrinking again (and a jump to it, e.g. `math-depth: add(5)`, lands on the
+        // script-script size rather than skipping past it). Kept out of the shared formula so
+        // Gecko's `-moz-script-min-size` path stays byte-identical.
+        #[cfg(feature = "servo")]
+        let (parent_math_depth, math_depth) = {
+            const SCRIPT_SCRIPT_LEVEL: i32 = 2;
+            (
+                parent_math_depth.min(SCRIPT_SCRIPT_LEVEL),
+                math_depth.min(SCRIPT_SCRIPT_LEVEL),
+            )
+        };
+
+        // Calculate scale factor following MathML Core's algorithm.
+        let scale = {
             use crate::values::specified::font::QueryFontMetricsFlags;
 
+            // Script scale factors are independent of orientation.
+            let font_metrics = context.query_font_metrics(
+                FontBaseSize::InheritedStyle,
+                FontMetricsOrientation::Horizontal,
+                QueryFontMetricsFlags::NEEDS_MATH_SCALES,
+            );
+            scale_factor_for_math_depth_change(
+                parent_math_depth,
+                math_depth,
+                font_metrics.script_percent_scale_down,
+                font_metrics.script_script_percent_scale_down,
+            )
+        };
+
+        #[cfg(feature = "servo")]
+        {
+            // Servo has neither a script min size nor an unconstrained size, so
+            // the scale factor applies to the parent size.
+            let builder = &context.builder;
+            let parent_size = builder
+                .get_parent_font()
+                .slow_clone_font_size()
+                .computed_size;
+            let new_size = NonNegative(parent_size.0.scale_by(scale));
+
+            let font = context.builder.mutate_font();
+            let mut size = font.slow_clone_font_size();
+            size.computed_size = new_size;
+            size.used_size = new_size;
+            font.set_font_size(size);
+        }
+
+        #[cfg(feature = "gecko")]
+        let (new_size, new_unconstrained_size) = {
             let builder = &context.builder;
             let font = builder.get_font();
             let parent_font = builder.get_parent_font();
-
-            let delta = font.mMathDepth.saturating_sub(parent_font.mMathDepth);
-
-            if delta == 0 {
-                return;
-            }
 
             let mut min = parent_font.mScriptMinSize;
             if font.mXTextScale.text_zoom_enabled() {
                 min = builder.device.zoom_text(min);
             }
-
-            // Calculate scale factor following MathML Core's algorithm.
-            let scale = {
-                // Script scale factors are independent of orientation.
-                let font_metrics = context.query_font_metrics(
-                    FontBaseSize::InheritedStyle,
-                    FontMetricsOrientation::Horizontal,
-                    QueryFontMetricsFlags::NEEDS_MATH_SCALES,
-                );
-                scale_factor_for_math_depth_change(
-                    parent_font.mMathDepth as i32,
-                    font.mMathDepth as i32,
-                    font_metrics.script_percent_scale_down,
-                    font_metrics.script_script_percent_scale_down,
-                )
-            };
 
             let parent_size = parent_font.mSize.0;
             let parent_unconstrained_size = parent_font.mScriptUnconstrainedSize.0;
@@ -1637,10 +1672,13 @@ impl<'a> Cascade<'a> {
                 )
             }
         };
-        let font = context.builder.mutate_font();
-        font.mFont.size = NonNegative(new_size);
-        font.mSize = NonNegative(new_size);
-        font.mScriptUnconstrainedSize = NonNegative(new_unconstrained_size);
+        #[cfg(feature = "gecko")]
+        {
+            let font = context.builder.mutate_font();
+            font.mFont.size = NonNegative(new_size);
+            font.mSize = NonNegative(new_size);
+            font.mScriptUnconstrainedSize = NonNegative(new_unconstrained_size);
+        }
     }
 
     /// Seeds `context.builder.substitution_functions` with the inherited custom properties and the
