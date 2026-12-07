@@ -86,6 +86,7 @@ pub use self::length::{
     NonNegativeLength, NonNegativeLengthPercentage, NonNegativeLengthPercentageOrAuto,
 };
 pub use self::list::{ListStylePosition, ListStyleType, Quotes};
+pub use self::math::{MathBoolean, MathForm, MathLength, MathLineThickness};
 pub use self::motion::{OffsetPath, OffsetPosition, OffsetRotate};
 pub use self::number::{
     GreaterThanOrEqualToOneNumber, Integer, NoCalcNumber, NonNegativeInteger, NonNegativeNumber,
@@ -161,6 +162,7 @@ pub mod image;
 pub mod intersection_observer;
 pub mod length;
 pub mod list;
+pub mod math;
 pub mod motion;
 pub mod number;
 pub mod outline;
